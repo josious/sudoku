@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f3cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ซูโดกุ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>ซูโดกุ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday game, crisp and confident
+   IDEA a printed puzzle card laid on a cobalt desk, ink digits, yellow highlighter on the active cell
+   PICTURE the 9x9 board itself, large, with a flat offset shadow
+   COLOUR cobalt field, white card, near-black ink, highlighter yellow, red for mistakes
+   TYPE Bai Jamjuree for everything, heavy digits
+   LAYOUT laptop: board left, control column right; phone: title+stats, board, tools, number pad, levels */
+:root{color-scheme:light dark;--bg:light-dark(#1f3cff,#0a1033);--paper:light-dark(#ffffff,#141b3d);--ink:light-dark(#0d1030,#eef1ff);--line:light-dark(#0d1030,#8f9cff);--thin:light-dark(#c3c9e6,#2c3566);--user:light-dark(#1f3cff,#9fb2ff);--peer:light-dark(#e9edff,#1d2654);--same:light-dark(#ffeca8,#4d4420);--bad:light-dark(#d61f36,#ff6b7d);--hl:#ffd23f;--mut:light-dark(#5b6290,#a9b1dd);--glass:light-dark(rgba(255,255,255,.16),rgba(255,255,255,.08));--glass2:light-dark(rgba(255,255,255,.28),rgba(255,255,255,.16))}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.4 'Bai Jamjuree',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.app{min-height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(24px,3.5vw,48px);padding:max(24px,env(safe-area-inset-top)) max(16px,3vw,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,3vw,env(safe-area-inset-left));--s:clamp(300px,min(calc(100svh - 48px),calc(100vw - 440px)),640px)}
+.panel{width:310px;display:flex;flex-direction:column;gap:22px}
+.head h1{margin:0;font-size:46px;line-height:1.05;letter-spacing:-.02em;font-weight:700}
+.head p{margin:4px 0 0;font-size:17px;opacity:.85}
+.stats{display:flex;gap:10px;margin-top:16px}
+.stat{flex:1;background:var(--glass);border-radius:12px;padding:8px 12px}
+.stat span{display:block;font-size:13px;opacity:.8}
+.stat b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{width:var(--s);flex:none}
+.board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:3px;padding:3px;background:var(--line);border-radius:10px;box-shadow:12px 12px 0 rgba(0,0,20,.28);position:relative}
+.box{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));min-height:0;gap:1px;background:var(--thin)}
+.box:nth-child(1){border-top-left-radius:7px;overflow:hidden}
+.box:nth-child(3){border-top-right-radius:7px;overflow:hidden}
+.box:nth-child(7){border-bottom-left-radius:7px;overflow:hidden}
+.box:nth-child(9){border-bottom-right-radius:7px;overflow:hidden}
+.cell{background:var(--paper);color:var(--ink);display:grid;place-items:center;padding:0;min-height:0;height:100%;overflow:hidden;font-size:calc(var(--s)/15);font-weight:500;line-height:1;position:relative;font-variant-numeric:tabular-nums}
+.cell.g{font-weight:700}
+.cell.u{color:var(--user);font-weight:600}
+.cell.bad{color:var(--bad);font-weight:600}
+.cell.peer{background:var(--peer)}
+.cell.same{background:var(--same)}
+.cell.sel{background:var(--hl);color:#0d1030}
+.cell.sel.bad{color:#b0001c}
+.cell:focus-visible{outline:3px solid var(--user);outline-offset:-3px}
+.nt{position:absolute;inset:6%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.nt i{font-style:normal;font-size:max(10px,calc(var(--s)/36));font-weight:600;display:grid;place-items:center;color:transparent}
+.nt i.on{color:light-dark(#5b6290,#a9b1dd)}
+.nt i.hi{color:#0d1030;background:var(--hl);border-radius:4px}
+.cell.sel .nt i.on{color:#3a3a20}
+.cell.flash{animation:fl .7s ease-out}
+@keyframes fl{0%{background:var(--hl)}100%{}}
+.busy::after{content:'กำลังสร้างกระดาน…';position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--paper) 88%,transparent);color:var(--ink);font-size:18px;font-weight:600;border-radius:10px}
+.tools{display:flex;gap:8px}
+.tools .tool{flex:1 1 0}
+.tool[hidden],.stat[hidden]{display:none}
+.tool{background:var(--glass);border-radius:12px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:500}
+.tool:hover{background:var(--glass2)}
+.tool svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tool.on{background:var(--hl);color:#0d1030}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.key{background:var(--paper);color:var(--user);border-radius:12px;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:32px;font-weight:700;line-height:1;box-shadow:0 4px 0 rgba(0,0,20,.25);transition:transform .08s}
+.key small{font-size:13px;font-weight:500;color:light-dark(#5b6290,#a9b1dd);margin-top:4px}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,20,.25)}
+.key:disabled{opacity:.35;cursor:default;box-shadow:none}
+.notes .key{color:light-dark(#5b6290,#a9b1dd);font-weight:500}
+.foot{display:flex;flex-direction:column;gap:10px}
+.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--glass);border-radius:12px;padding:4px;gap:4px}
+.lv button{min-height:44px;border-radius:9px;background:transparent;font-weight:600;font-size:15px}
+.lv button.on{background:#fff;color:#1f3cff}
+:root[data-theme=dark] .lv button.on{background:#eef1ff;color:#0a1033}
+.new{min-height:48px;border-radius:12px;background:#fff;color:#1f3cff;font-weight:700;font-size:17px}
+.pad.calc .key[data-d="7"]{order:1}
+.pad.calc .key[data-d="8"]{order:2}
+.pad.calc .key[data-d="9"]{order:3}
+.pad.calc .key[data-d="4"]{order:4}
+.pad.calc .key[data-d="5"]{order:5}
+.pad.calc .key[data-d="6"]{order:6}
+.pad.calc .key[data-d="1"]{order:7}
+.pad.calc .key[data-d="2"]{order:8}
+.pad.calc .key[data-d="3"]{order:9}
+.padsw{min-height:44px;border-radius:12px;background:transparent;border:1px solid var(--glass2);font-size:15px;font-weight:500}
+.padsw:hover{background:var(--glass)}
+.kb{font-size:13px;opacity:.75;margin:0}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.histb{min-height:48px;border-radius:12px;background:var(--glass);font-weight:600;font-size:17px}
+.histb:hover{background:var(--glass2)}
+.sheet{width:min(540px,100%);max-height:min(88svh,760px);overflow:auto}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.sh h2{margin:0}
+#hx{background:var(--peer)}
+.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.sum th{font-size:13px;font-weight:500;color:var(--mut);text-align:right;padding:6px 8px;border-bottom:1px solid var(--thin)}
+.sum td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--thin);font-weight:600;white-space:nowrap}
+.sum th:first-child,.sum td:first-child{text-align:left;padding-left:0}
+.sum th:last-child,.sum td:last-child{padding-right:0}
+.card h3{margin:24px 0 4px;font-size:18px}
+.hl{list-style:none;margin:0;padding:0}
+.hl li{display:grid;grid-template-columns:minmax(0,1fr) 2.6em 4em 4.4em;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--thin)}
+.hl .d{font-size:14px;color:var(--mut);line-height:1.35}
+.hl .l{font-weight:600}
+.hl .t{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:3.6em}
+.hl .r{justify-self:end;font-size:13px;padding:2px 10px;border-radius:99px;background:#1f3cff;color:#fff;white-space:nowrap}
+.hl .r.q{background:var(--peer);color:var(--ink)}
+.card .hn{margin:16px 0 0;font-size:13px;color:var(--mut)}
+.empty{color:var(--mut);padding:14px 0;margin:0}
+.over{position:fixed;inset:0;background:rgba(4,6,30,.6);display:none;place-items:center;padding:16px;z-index:5}
+.over.show{display:grid}
+.card{background:var(--paper);color:var(--ink);border-radius:16px;padding:28px;width:min(380px,100%);box-shadow:10px 10px 0 rgba(0,0,20,.3)}
+.card h2{margin:0 0 8px;font-size:32px;line-height:1.05;letter-spacing:-.02em}
+.card p{margin:0 0 20px;font-size:16px;white-space:pre-line}
+.card .row{display:flex;gap:10px;justify-content:flex-end}
+.card button{min-height:46px;padding:0 20px;border-radius:10px;font-weight:600}
+#dok{background:#1f3cff;color:#fff}
+#dno{background:var(--peer)}
+@media(max-width:820px){
+.app{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:14px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));--s:min(calc(100vw - 32px),max(300px,calc(100svh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom))),600px)}
+.panel{display:contents}
+.head{order:1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.head h1{font-size:32px}
+.head p{font-size:15px}
+.stats{margin:0;gap:6px}
+.stat{padding:5px 10px;flex:none}
+.stat b{font-size:18px}
+.wrap{order:2;align-self:center}
+.board{box-shadow:7px 7px 0 rgba(0,0,20,.28)}
+.tools{order:3;width:var(--s);align-self:center}
+.tool{min-height:52px;flex-direction:row;gap:6px}
+.pad{order:4;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;width:var(--s);align-self:center}
+.key{height:60px;font-size:26px;border-radius:10px}
+.foot{order:5;width:var(--s);align-self:center;margin-top:6px}
+.kb{display:none}
+.padsw{display:none}
+.pad.calc .key{order:0}
+}
+@media(max-width:400px){.tool span{display:none}.key{height:54px;font-size:23px}.key small{font-size:13px;margin-top:2px}}
+@media(prefers-reduced-motion:reduce){.cell.flash{animation:none}.key{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="wrap"><div class="board" id="board" role="grid" aria-label="กระดานซูโดกุ"></div></div>
+  <div class="panel">
+    <div class="head">
+      <div><h1>ซูโดกุ</h1><p id="lvname">ระดับกลาง</p></div>
+      <div class="stats">
+        <div class="stat"><span>เวลา</span><b id="time">0:00</b></div>
+        <div class="stat" id="mstat"><span>ผิด</span><b id="mis">0</b></div>
+        <div class="stat" id="hstat"><span>คำใบ้</span><b id="hints">0</b></div>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="tool" id="undo" type="button" aria-label="ย้อน"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span>ย้อน</span></button>
+      <button class="tool" id="erase" type="button" aria-label="ลบ"><svg viewBox="0 0 24 24"><path d="m7 21-4-4 11-11 6 6-8 9H7z"/><path d="M21 21H11"/><path d="m9 11 6 6"/></svg><span>ลบ</span></button>
+      <button class="tool" id="note" type="button" aria-pressed="false" aria-label="โหมดโน้ต"><svg viewBox="0 0 24 24"><path d="M15 4l5 5L9 20H4v-5z"/><path d="m13 6 5 5"/></svg><span>โน้ต</span></button>
+      <button class="tool" id="hint" type="button" aria-label="คำใบ้"><svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>คำใบ้</span></button>
+    </div>
+    <div class="pad" id="pad"></div>
+    <div class="foot">
+      <div class="lv" id="lv">
+        <button type="button" data-lv="easy">ง่าย</button>
+        <button type="button" data-lv="medium">กลาง</button>
+        <button type="button" data-lv="hard">ยาก</button>
+        <button type="button" data-lv="expert">โหด</button>
+      </div>
+      <div class="acts"><button class="new" id="new" type="button">เกมใหม่</button><button class="histb" id="histb" type="button">ประวัติ</button></div>
+      <button class="padsw" id="padsw" type="button" aria-pressed="false">แป้นตัวเลข: 1-2-3 อยู่บน</button>
+      <p class="kb">ใช้คีย์บอร์ดได้: ตัวเลข 1–9 ใส่เลข, ลูกศรเลื่อนช่อง, N สลับโน้ต, Backspace ลบ, Ctrl+Z ย้อน</p>
+    </div>
+  </div>
+</div>
+<div class="over" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dt">
+  <div class="card"><h2 id="dt"></h2><p id="db"></p><div class="row"><button type="button" id="dno">ยกเลิก</button><button type="button" id="dok">ตกลง</button></div></div>
+</div>
+<div class="over" id="hp" role="dialog" aria-modal="true" aria-labelledby="ht">
+  <div class="card sheet">
+    <div class="sh"><h2 id="ht">ประวัติเกม</h2><button type="button" id="hx">ปิด</button></div>
+    <table class="sum"><thead><tr><th>ระดับ</th><th>จบ/เล่น</th><th>เร็วสุด</th><th>เฉลี่ย</th></tr></thead><tbody id="hsum"></tbody></table>
+    <h3>ล่าสุด</h3>
+    <ol class="hl" id="hlist"></ol>
+    <p class="hn" id="hnote"></p>
+  </div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const LV={easy:['ง่าย'],medium:['กลาง'],hard:['ยาก'],expert:['โหด']};
+const KEY='sudoku-jo-v1';
+const R=i=>i/9|0,C=i=>i%9,B=i=>(R(i)/3|0)*3+(C(i)/3|0);
+const UNITS=[];
+for(let k=0;k<9;k++){const r=[],c=[],b=[];for(let j=0;j<9;j++){r.push(k*9+j);c.push(j*9+k);b.push(((k/3|0)*3+(j/3|0))*9+(k%3)*3+j%3)}UNITS.push(r,c,b)}
+const PEERS=[];
+for(let i=0;i<81;i++){const p=[];for(let j=0;j<81;j++)if(j!==i&&(R(j)===R(i)||C(j)===C(i)||B(j)===B(i)))p.push(j);PEERS.push(p)}
+const pc=m=>{let c=0;while(m){m&=m-1;c++}return c};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function solve(g0,limit,rand){
+  const g=g0.slice(),rw=Array(9).fill(0),cl=Array(9).fill(0),bx=Array(9).fill(0),emp=[];
+  for(let i=0;i<81;i++){const v=g[i];if(!v){emp.push(i);continue}const b=1<<v;if((rw[R(i)]|cl[C(i)]|bx[B(i)])&b)return{count:0};rw[R(i)]|=b;cl[C(i)]|=b;bx[B(i)]|=b}
+  let count=0,first=null;
+  const rec=()=>{
+    let best=-1,bm=0,bc=10;
+    for(const i of emp){if(g[i])continue;const m=~(rw[R(i)]|cl[C(i)]|bx[B(i)])&1022,c=pc(m);if(c<bc){bc=c;best=i;bm=m;if(c<2)break}}
+    if(best<0){count++;if(!first)first=g.slice();return count>=limit}
+    if(!bc)return false;
+    const ds=[];for(let d=1;d<10;d++)if(bm&(1<<d))ds.push(d);
+    if(rand)shuffle(ds);
+    const r=R(best),c=C(best),x=B(best);
+    for(const d of ds){const b=1<<d;g[best]=d;rw[r]|=b;cl[c]|=b;bx[x]|=b;const stop=rec();g[best]=0;rw[r]&=~b;cl[c]&=~b;bx[x]&=~b;if(stop)return true}
+    return false};
+  rec();return{count,first}}
+
+// ---- technique-based grader (inserted into sudoku page) ----
+const BITS=[...Array(512)].map((_,m)=>{const a=[];for(let d=1;d<10;d++)if(m&(1<<(d-1)))a.push(d);return a});
+const dig=m=>BITS[m>>1];
+const BOXOF=[...Array(81)].map((_,i)=>B(i));
+const ROWS=UNITS.filter((_,k)=>k%3===0),COLS=UNITS.filter((_,k)=>k%3===1),BOXES=UNITS.filter((_,k)=>k%3===2);
+const PSET=PEERS.map(p=>new Set(p));
+function combos(arr,k){const out=[],c=[];const rec=s=>{if(c.length===k){out.push(c.slice());return}for(let x=s;x<arr.length;x++){c.push(arr[x]);rec(x+1);c.pop()}};rec(0);return out}
+
+function grade(p){
+  const g=p.slice(),cand=Array(81).fill(0);
+  for(let i=0;i<81;i++)if(!g[i]){let m=1022;for(const j of PEERS[i])if(g[j])m&=~(1<<g[j]);cand[i]=m}
+  const place=(i,d)=>{g[i]=d;cand[i]=0;for(const j of PEERS[i])cand[j]&=~(1<<d)};
+  const elim=(i,m)=>{if(cand[i]&m){cand[i]&=~m;return true}return false};
+  const nakedSingle=()=>{let pr=false;for(let i=0;i<81;i++)if(!g[i]&&pc(cand[i])===1){place(i,dig(cand[i])[0]);pr=true}return pr};
+  const hiddenSingle=()=>{for(const u of UNITS)for(let d=1;d<10;d++){const b=1<<d;let at=-1,n=0;for(const i of u)if(cand[i]&b){n++;at=i}if(n===1){place(at,d);return true}}return false};
+  const locked=()=>{let pr=false;
+    for(const bx of BOXES)for(let d=1;d<10;d++){const b=1<<d,cs=bx.filter(i=>cand[i]&b);if(cs.length<2)continue;
+      const rs=new Set(cs.map(R)),ks=new Set(cs.map(C));
+      if(rs.size===1){const r=cs[0]/9|0;for(let c=0;c<9;c++){const i=r*9+c;if(BOXOF[i]!==BOXOF[cs[0]]&&elim(i,b))pr=true}}
+      if(ks.size===1){const c=cs[0]%9;for(let r=0;r<9;r++){const i=r*9+c;if(BOXOF[i]!==BOXOF[cs[0]]&&elim(i,b))pr=true}}}
+    for(const u of ROWS.concat(COLS))for(let d=1;d<10;d++){const b=1<<d,cs=u.filter(i=>cand[i]&b);if(cs.length<2)continue;
+      if(new Set(cs.map(i=>BOXOF[i])).size===1){for(const i of BOXES[BOXOF[cs[0]]])if(!u.includes(i)&&elim(i,b))pr=true}}
+    return pr};
+  const naked=k=>{let pr=false;for(const u of UNITS){const open=u.filter(i=>!g[i]&&pc(cand[i])<=k);if(open.length<k)continue;
+    for(const cb of combos(open,k)){let m=0;for(const i of cb)m|=cand[i];if(pc(m)!==k)continue;for(const i of u)if(!cb.includes(i)&&!g[i]&&elim(i,m))pr=true}}return pr};
+  const hidden=k=>{let pr=false;for(const u of UNITS){const ds=[];for(let d=1;d<10;d++){const n=u.filter(i=>cand[i]&(1<<d)).length;if(n>=1&&n<=k)ds.push(d)}if(ds.length<k)continue;
+    for(const cb of combos(ds,k)){let m=0;for(const d of cb)m|=1<<d;const cells=u.filter(i=>cand[i]&m);if(cells.length!==k)continue;for(const i of cells)if(cand[i]&~m){cand[i]&=m;pr=true}}}return pr};
+  const fish=k=>{let pr=false;
+    for(const [A,Bv] of [[ROWS,COLS],[COLS,ROWS]])for(let d=1;d<10;d++){const b=1<<d;
+      const lines=[];A.forEach((u,ai)=>{const pos=[];u.forEach((i,x)=>{if(cand[i]&b)pos.push(x)});if(pos.length>=2&&pos.length<=k)lines.push([ai,pos])});
+      if(lines.length<k)continue;
+      for(const cb of combos(lines,k)){const xs=new Set();cb.forEach(l=>l[1].forEach(x=>xs.add(x)));if(xs.size!==k)continue;const own=new Set(cb.map(l=>l[0]));
+        for(const x of xs)Bv[x].forEach((i,ai)=>{if(!own.has(ai)&&elim(i,b))pr=true})}}
+    return pr};
+  const xyWing=()=>{let pr=false;const bi=[];for(let i=0;i<81;i++)if(!g[i]&&pc(cand[i])===2)bi.push(i);
+    for(const pv of bi){
+      const ws=bi.filter(j=>j!==pv&&PSET[pv].has(j));
+      for(const w1 of ws)for(const w2 of ws){if(w1>=w2)continue;
+        const m1=cand[w1],m2=cand[w2],mp=cand[pv];if(pc(m1&mp)!==1||pc(m2&mp)!==1||(m1&mp)===(m2&mp))continue;
+        const z=m1&m2&~mp;if(pc(z)!==1||((m1|m2)&mp)!==mp)continue;
+        for(const j of PEERS[w1])if(j!==pv&&j!==w2&&PSET[w2].has(j)&&elim(j,z))pr=true}}
+    return pr};
+  const T=[[1,nakedSingle],[1,hiddenSingle],[2,locked],[2,()=>naked(2)],[2,()=>hidden(2)],[3,()=>naked(3)],[3,()=>hidden(3)],[3,()=>fish(2)],[4,()=>fish(3)],[4,xyWing],[4,()=>naked(4)],[4,()=>hidden(4)]];
+  let max=1;
+  for(;;){
+    if(g.every(v=>v))return max;
+    let pr=false;for(const [l,f] of T)if(f()){if(l>max)max=l;pr=true;break}
+    if(!pr)return 5;
+  }
+}
+const TGT={easy:{g:1,floor:36},medium:{g:2,floor:28},hard:{g:3,floor:0},expert:{g:4,floor:0}};
+function attempt(lv){
+  const t=TGT[lv],sol=solve(Array(81).fill(0),1,true).first,p=sol.slice();let n=81;
+  for(const i of shuffle([...Array(81).keys()])){if(n<=t.floor)break;const v=p[i];p[i]=0;
+    if(solve(p,2,false).count===1&&(t.g>=4||grade(p)<=t.g))n--;else p[i]=v}
+  return{p,sol,gr:grade(p),n}}
+const fits=(lv,gr)=>TGT[lv].g>=4?gr>=4:gr===TGT[lv].g;
+const mk=(lv,a)=>({lv,sol:a.sol,given:a.p.map(v=>v>0),val:a.p.slice(),notes:Array(81).fill(0),mis:0,hints:0,t:0,sel:40,note:false,hist:[],done:false,gr:a.gr});
+const closer=(lv,a,b)=>!b||Math.abs(a.gr-TGT[lv].g)<Math.abs(b.gr-TGT[lv].g);
+function generate(lv){const t0=Date.now();let best=null;for(;;){const a=attempt(lv);if(fits(lv,a.gr))return mk(lv,a);if(closer(lv,a,best))best=a;if(Date.now()-t0>4000)return mk(lv,best)}}
+function generateAsync(lv,cb){const t0=Date.now();let best=null;
+  const step=()=>{const end=Date.now()+60;while(Date.now()<end){const a=attempt(lv);if(fits(lv,a.gr))return cb(mk(lv,a));if(closer(lv,a,best))best=a}
+    if(Date.now()-t0>6000)return cb(mk(lv,best));setTimeout(step,0)};
+  step()}
+
+let S=null,dlgFn=null;
+const HKEY='sudoku-jo-hist';
+let H=[];
+try{H=JSON.parse(localStorage.getItem(HKEY))||[]}catch(e){H=[]}
+const okRec=r=>r&&typeof r.id==='string'&&typeof r.at==='number'&&LV[r.lv]&&typeof r.t==='number'&&(r.res==='won'||r.res==='quit');
+H=H.filter(okRec);
+const saveH=()=>{try{localStorage.setItem(HKEY,JSON.stringify(H.slice(0,500)))}catch(e){}};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function record(res){
+  const r={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),lv:S.lv,t:S.t,mis:S.mis||0,hints:S.hints||0,res};
+  H.unshift(r);saveH();
+  return r}
+const bestOf=(lv,skip)=>{let b=null;for(const r of H)if(r.lv===lv&&r.res==='won'&&r!==skip&&(b===null||r.t<b))b=r.t;return b};
+function renderHist(){
+  $('#hsum').innerHTML=Object.keys(LV).map(lv=>{const all=H.filter(r=>r.lv===lv),w=all.filter(r=>r.res==='won');
+    const best=w.length?fmt(Math.min(...w.map(r=>r.t))):'–',avg=w.length?fmt(Math.round(w.reduce((a,r)=>a+r.t,0)/w.length)):'–';
+    return `<tr><td>${LV[lv][0]}</td><td>${w.length}/${all.length}</td><td>${best}</td><td>${avg}</td></tr>`}).join('');
+  const dt=new Intl.DateTimeFormat('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  $('#hlist').innerHTML=H.length?H.slice(0,50).map(r=>`<li><span class="d">${esc(dt.format(r.at))}${r.lv==='easy'&&r.res==='won'?`<br>ผิด ${+r.mis||0} คำใบ้ ${+r.hints||0}`:''}</span><span class="l">${LV[r.lv][0]}</span><span class="t">${fmt(+r.t||0)}</span><span class="r${r.res==='won'?'':' q'}">${r.res==='won'?'จบ':'ไม่จบ'}</span></li>`).join(''):'<li class="empty">ยังไม่มีเกมที่บันทึกไว้ เล่นจบหรือเริ่มเกมใหม่แล้วจะขึ้นที่นี่</li>';
+  $('#hnote').textContent='บันทึกในเครื่องนี้'+(H.length>50?` แสดง 50 เกมล่าสุดจาก ${H.length} เกม`:'');
+}
+
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return d&&d.sol&&d.val?d:null}catch(e){return null}};
+const fmt=t=>{const h=t/3600|0,m=(t/60|0)%60,s=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+
+const board=$('#board'),cells=[];
+for(let b=0;b<9;b++){const box=document.createElement('div');box.className='box';
+  for(let k=0;k<9;k++){const i=((b/3|0)*3+(k/3|0))*9+(b%3)*3+k%3,el=document.createElement('button');el.type='button';el.className='cell';el.dataset.i=i;el.setAttribute('role','gridcell');box.appendChild(el);cells[i]=el}
+  board.appendChild(box)}
+const pad=$('#pad');
+pad.innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button type="button" class="key" data-d="${d}" aria-label="ใส่ ${d}">${d}<small></small></button>`).join('');
+const keys=[...pad.children];
+const PKEY='sudoku-jo-pad';
+let calc=false;try{calc=localStorage.getItem(PKEY)==='calc'}catch(e){}
+const setPad=()=>{pad.classList.toggle('calc',calc);const b=$('#padsw');b.textContent='แป้นตัวเลข: '+(calc?'7-8-9':'1-2-3')+' อยู่บน';b.setAttribute('aria-pressed',calc)};
+setPad();
+$('#padsw').addEventListener('click',()=>{calc=!calc;try{localStorage.setItem(PKEY,calc?'calc':'phone')}catch(e){}setPad()});
+
+function render(){
+  const s=S.sel,sv=s>=0?S.val[s]:0,ez=S.lv==='easy',show=ez||S.reveal;
+  for(let i=0;i<81;i++){
+    const el=cells[i],v=S.val[i];let cls='cell';
+    if(S.given[i])cls+=' g';else if(v)cls+=(v===S.sol[i]||!show)?' u':' bad';
+    if(i===s)cls+=' sel';else if(sv&&v===sv)cls+=' same';else if(s>=0&&(R(i)===R(s)||C(i)===C(s)||B(i)===B(s)))cls+=' peer';
+    if(el.classList.contains('flash'))cls+=' flash';
+    if(el.className!==cls)el.className=cls;
+    const n=S.notes[i],k=v?'v'+v:'n'+n+'_'+sv;
+    if(el._k!==k){el._k=k;
+      el.innerHTML=v?String(v):n?'<span class="nt">'+[1,2,3,4,5,6,7,8,9].map(d=>`<i class="${n&(1<<d)?(d===sv?'on hi':'on'):''}">${d}</i>`).join('')+'</span>':'';
+      el.setAttribute('aria-label',`แถว ${R(i)+1} คอลัมน์ ${C(i)+1} ${v||'ว่าง'}`)}
+  }
+  keys.forEach((el,j)=>{const d=j+1;let left=9;for(let i=0;i<81;i++)if(S.val[i]===d&&(!ez||S.sol[i]===d))left--;el.disabled=left<=0||S.done;el.lastChild.textContent=left>0?left:''});
+  pad.classList.toggle('notes',S.note);
+  $('#note').classList.toggle('on',S.note);$('#note').setAttribute('aria-pressed',S.note);
+  $('#time').textContent=fmt(S.t);$('#mis').textContent=S.mis;$('#hints').textContent=S.hints;
+  $('#lvname').textContent='ระดับ'+LV[S.lv][0];
+  $('#hint').hidden=!ez;$('#hstat').hidden=!ez;$('#mstat').hidden=!ez;
+  document.querySelectorAll('#lv button').forEach(b=>b.classList.toggle('on',b.dataset.lv===S.lv));
+}
+
+const push=i=>{S.hist.push({i,v:S.val[i],n:S.notes.slice()});if(S.hist.length>300)S.hist.shift()};
+const editable=i=>i>=0&&!S.given[i]&&!S.done;
+function clearPeers(i,d){for(const j of PEERS[i])S.notes[j]&=~(1<<d)}
+function flash(i){
+  for(const u of UNITS)if(u.includes(i)&&u.every(j=>S.val[j]===S.sol[j]))for(const j of u){const el=cells[j];el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+}
+function checkWin(){
+  if(!S.val.every((v,i)=>v===S.sol[i])){
+    if(S.lv!=='easy'&&S.val.every(v=>v)){const n=S.val.filter((v,i)=>v!==S.sol[i]).length;ask('ยังไม่ถูกทั้งหมด',`กรอกครบแล้ว แต่ยังมีช่องที่ผิดอยู่ ${n} ช่อง`,'แสดงช่องที่ผิด',()=>{S.reveal=true;save();render()},true,'หาเอง')}
+    return}
+  S.done=true;const prev=bestOf(S.lv,null),rec=record('won');save();render();
+  const pb=prev===null?'':rec.t<prev?'\nสถิติใหม่ของระดับนี้!':`\nเร็วสุดของระดับนี้ ${fmt(prev)}`;
+  setTimeout(()=>ask('เสร็จแล้ว!',`ระดับ${LV[S.lv][0]} ใช้เวลา ${fmt(S.t)}`+(S.lv==='easy'?`\nผิด ${S.mis} ครั้ง ใช้คำใบ้ ${S.hints} ครั้ง`:'')+pb,'เล่นเกมใหม่',()=>start(S.lv),true),500)}
+
+function input(d){
+  const i=S.sel;if(!editable(i))return;
+  if(S.note){if(S.val[i]&&(S.lv!=='easy'||S.val[i]===S.sol[i]))return;push(i);S.val[i]=0;S.notes[i]^=1<<d}
+  else{
+    if(S.val[i]===d)return;
+    push(i);S.val[i]=d;S.notes[i]=0;S.reveal=false;
+    if(S.lv!=='easy')clearPeers(i,d);else if(d!==S.sol[i])S.mis++;else{clearPeers(i,d);flash(i)}
+  }
+  save();render();checkWin()}
+function erase(){const i=S.sel;if(!editable(i)||(!S.val[i]&&!S.notes[i]))return;push(i);S.val[i]=0;S.notes[i]=0;S.reveal=false;save();render()}
+function undo(){if(S.done)return;const h=S.hist.pop();if(!h)return;S.val[h.i]=h.v;S.notes=h.n;S.sel=h.i;save();render()}
+function hint(){
+  if(S.done||S.lv!=='easy')return;let i=S.sel;
+  if(!editable(i)||S.val[i]===S.sol[i]){const open=[];for(let j=0;j<81;j++)if(S.val[j]!==S.sol[j])open.push(j);if(!open.length)return;i=open[Math.random()*open.length|0]}
+  push(i);S.val[i]=S.sol[i];S.notes[i]=0;S.hints++;S.sel=i;clearPeers(i,S.sol[i]);flash(i);save();render();checkWin()}
+
+function start(lv){
+  if(board.classList.contains('busy'))return;
+  if(S&&!S.done&&S.hist.length>0)record('quit');
+  board.classList.add('busy');
+  setTimeout(()=>generateAsync(lv,st=>{S=st;for(const el of cells)el._k=null;board.classList.remove('busy');save();render()}),40)}
+function maybeStart(lv){
+  const playing=!S.done&&S.hist.length>0;
+  if(playing)ask(`เริ่มเกม${LV[lv][0]}ใหม่?`,'เกมที่เล่นอยู่ตอนนี้จะหายไป','เริ่มเลย',()=>start(lv),true);else start(lv)}
+
+function ask(t,b,ok,fn,cancel,no){$('#dno').textContent=no||'ยกเลิก';$('#dt').textContent=t;$('#db').textContent=b;$('#dok').textContent=ok;$('#dno').hidden=!cancel;dlgFn=fn;$('#dlg').classList.add('show');$('#dok').focus()}
+const closeDlg=()=>{$('#dlg').classList.remove('show');dlgFn=null};
+$('#dok').addEventListener('click',()=>{const f=dlgFn;closeDlg();if(f)f()});
+$('#dno').addEventListener('click',closeDlg);
+const closeHist=()=>{$('#hp').classList.remove('show');$('#histb').focus()};
+$('#histb').addEventListener('click',()=>{renderHist();$('#hp').classList.add('show');$('#hx').focus()});
+$('#hx').addEventListener('click',closeHist);
+$('#hp').addEventListener('click',e=>{if(e.target.id==='hp')closeHist()});
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
+
+board.addEventListener('click',e=>{const el=e.target.closest('.cell');if(!el)return;S.sel=+el.dataset.i;render()});
+pad.addEventListener('click',e=>{const el=e.target.closest('.key');if(el)input(+el.dataset.d)});
+$('#undo').addEventListener('click',undo);
+$('#erase').addEventListener('click',erase);
+$('#hint').addEventListener('click',hint);
+$('#note').addEventListener('click',()=>{S.note=!S.note;save();render()});
+$('#new').addEventListener('click',()=>maybeStart(S.lv));
+$('#lv').addEventListener('click',e=>{const b=e.target.closest('button');if(b)maybeStart(b.dataset.lv)});
+
+document.addEventListener('keydown',e=>{
+  if($('#dlg').classList.contains('show')){if(e.key==='Escape')closeDlg();return}
+  if($('#hp').classList.contains('show')){if(e.key==='Escape')closeHist();return}
+  if(!S)return;
+  const k=e.key;
+  if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z'){e.preventDefault();undo();return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(/^[1-9]$/.test(k)){input(+k);e.preventDefault();return}
+  if(k==='Backspace'||k==='Delete'||k==='0'){erase();e.preventDefault();return}
+  if(k==='n'||k==='N'){S.note=!S.note;save();render();return}
+  const mv={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[k];
+  if(mv){e.preventDefault();let s=S.sel<0?40:S.sel;
+    if(mv===-1&&C(s)===0)s+=8;else if(mv===1&&C(s)===8)s-=8;else s=(s+mv+81)%81;
+    S.sel=s;render();cells[s].focus({preventScroll:true})}
+});
+
+let tickN=0;
+function tick(){if(!S||S.done||document.hidden||$('#dlg').classList.contains('show')||$('#hp').classList.contains('show'))return;S.t++;$('#time').textContent=fmt(S.t);if(++tickN%5===0)save()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});
+
+const begin=d=>{S=(d&&d.sol)?d:(load()||generate('medium'));render();setInterval(tick,1000)};
+begin(null);
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+window.addEventListener('pagehide',()=>{if(S)save()});
+}
+</script>
+</body>
+</html>
